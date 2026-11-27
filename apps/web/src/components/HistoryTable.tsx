@@ -2,8 +2,8 @@ import { Badge, Button, Group, Select, Table, Text } from "@mantine/core";
 import { FAILED_STATUSES, SUCCESS_STATUSES, type HistoryRecord } from "../api/history";
 import { planLabel, regionLabel } from "../plans";
 export function HistoryTable({items,onChanged}:{items:HistoryRecord[];onChanged:()=>void}) {
- async function update(id:string,status:string|null){if(!status)return;const response=await fetch("/api/history/"+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});if(!response.ok){window.alert("Không thể cập nhật.");return;}onChanged();}
- async function remove(id:string){if(!window.confirm("Xóa bản ghi này?"))return;const response=await fetch("/api/history/"+encodeURIComponent(id),{method:"DELETE"});if(!response.ok){window.alert("Không thể xóa.");return;}onChanged();}
+ async function update(id:string,status:string|null){if(!status)return;try { const response=await fetch("/api/history/"+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});if(!response.ok){window.alert("Không thể cập nhật.");return;}onChanged(); } catch { window.alert("Lỗi kết nối khi cập nhật."); }}
+ async function remove(id:string){if(!window.confirm("Xóa bản ghi này?"))return;try { const response=await fetch("/api/history/"+encodeURIComponent(id),{method:"DELETE"});if(!response.ok){window.alert("Không thể xóa.");return;}onChanged(); } catch { window.alert("Lỗi kết nối khi xóa."); }}
  if(!items.length)return <Text c="dimmed" ta="center" py="xl">Chưa có lịch sử đăng ký.</Text>;
  return <Table.ScrollContainer minWidth={520}><Table verticalSpacing="sm" highlightOnHover><Table.Thead><Table.Tr><Table.Th>Trạng thái</Table.Th><Table.Th>Gói</Table.Th><Table.Th>Khu vực</Table.Th><Table.Th>Thời gian</Table.Th><Table.Th>Thao tác</Table.Th></Table.Tr></Table.Thead><Table.Tbody>
  {items.map(item=>{

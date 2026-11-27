@@ -1,3 +1,5 @@
+import { planLabel, regionLabel } from "../plans";
+import { STATUS_LABELS } from "../components/OrderSummary";
 export interface HistoryRecord {
   id:string; plan:string; country:string; status:string; at:number;
   amount?:string|null; currency?:string|null; error?:string|null; email?:string|null;
@@ -19,5 +21,5 @@ const csvCell=(value:unknown)=> {
   return '"'+text.replace(/"/g,'""')+'"';
 };
 export function historyToCsv(items:HistoryRecord[]):string {
-  return [["Gói","Khu vực","Trạng thái","Thời gian"],...items.map(item=>[item.plan,item.country,item.status,new Date(item.at).toLocaleString("vi-VN")])].map(row=>row.map(csvCell).join(",")).join("\r\n");
+  return [["Gói","Khu vực","Trạng thái","Thời gian"],...items.map(item=>[planLabel(item.plan),regionLabel(item.country),STATUS_LABELS[item.status]??item.status,new Date(item.at).toLocaleString("vi-VN")])].map(row=>row.map(csvCell).join(",")).join("\r\n");
 }

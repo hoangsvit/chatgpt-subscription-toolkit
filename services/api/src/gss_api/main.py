@@ -41,7 +41,7 @@ def connect():
 @app.get("/api/history")
 def history():
     with closing(connect()) as db:
-        return {"items": [dict(row) for row in db.execute("SELECT * FROM history ORDER BY at DESC LIMIT 200")]}
+        return {"items": [dict(row) for row in db.execute("SELECT * FROM history ORDER BY at DESC")]}
 
 @app.post("/api/history", status_code=201)
 def create_record(record: Record):

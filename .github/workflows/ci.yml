@@ -26,3 +26,20 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t subscription-toolkit-ci -f deploy/docker/Dockerfile .
+      - run: |
+          docker run -d --name subscription-toolkit-ci -p 127.0.0.1:8080:8080 subscription-toolkit-ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/api/health
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'ChatGPT'
+          curl -fsS -H 'Content-Type: application/json' -d '{"plan":"plus","country":"VN","status":"created"}' http://127.0.0.1:8080/api/history
+          curl -fsS http://127.0.0.1:8080/api/history | grep -q '"plan":"plus"'
+      - if: always()
+        run: docker logs subscription-toolkit-ci || true
