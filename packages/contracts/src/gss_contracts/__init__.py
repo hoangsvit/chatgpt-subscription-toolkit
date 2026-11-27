@@ -1,4 +1,4 @@
-"""Các hợp đồng trạng thái dùng chung."""
+"""Shared state contracts."""
 from .state import (
     OrderStatus, PaymentStatus, ORDER_TRANSITIONS, PAYMENT_TRANSITIONS,
     TERMINAL_ORDER_STATUSES, DELIVERABLE_ORDER_STATUSES, PENDING_ORDER_STATUSES,

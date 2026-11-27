@@ -9,8 +9,8 @@ const plans = [
 ];
 export function PlanPicker({plan,country,onPlan,onCountry}:{plan:string|null;country:string|null;onPlan:(value:string|null)=>void;onCountry:(value:string|null)=>void}){
  return <Stack gap="xs">
-  <Select label="Gói đăng ký" data={plans} value={plan} onChange={onPlan} allowDeselect={false}/>
-  <Select label="Khu vực thực tế" searchable data={REGIONS.map(x=>({value:x.code,label:x.label}))} value={country} onChange={onCountry} allowDeselect={false}/>
-  <Text size="xs" c="dimmed">Danh sách chỉ dùng để phân loại bản ghi. Kiểm tra gói, giá và điều kiện thực tế trong tài khoản ChatGPT.</Text>
+  <Select label="Subscription plan" data={plans} value={plan} onChange={onPlan} allowDeselect={false}/>
+  <Select label="Actual region" searchable data={REGIONS.map(x=>({value:x.code,label:x.label}))} value={country} onChange={onCountry} allowDeselect={false}/>
+  <Text size="xs" c="dimmed">This list is for record classification only. Check actual plans, pricing and eligibility in your ChatGPT account.</Text>
  </Stack>;
 }

@@ -8,12 +8,12 @@ export const SUCCESS_STATUSES=["delivered","active"];
 export const FAILED_STATUSES=["failed","rejected"];
 export async function fetchHistory():Promise<HistoryRecord[]> {
   const response=await fetch("/api/history");
-  if (!response.ok) throw new Error("Không thể tải lịch sử.");
+  if (!response.ok) throw new Error("Unable to load history.");
   return (await response.json()).items;
 }
 export async function recordOrder(record:Omit<HistoryRecord,"id"|"at">):Promise<void> {
   const response=await fetch("/api/history",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(record)});
-  if(!response.ok) throw new Error("Không thể lưu bản ghi.");
+  if(!response.ok) throw new Error("Unable to save the record.");
 }
 const csvCell=(value:unknown)=> {
   let text=String(value??"");
@@ -21,5 +21,5 @@ const csvCell=(value:unknown)=> {
   return '"'+text.replace(/"/g,'""')+'"';
 };
 export function historyToCsv(items:HistoryRecord[]):string {
-  return [["Gói","Khu vực","Trạng thái","Thời gian"],...items.map(item=>[planLabel(item.plan),regionLabel(item.country),STATUS_LABELS[item.status]??item.status,new Date(item.at).toLocaleString("vi-VN")])].map(row=>row.map(csvCell).join(",")).join("\r\n");
+  return [["Plan","Region","Status","Date and time"],...items.map(item=>[planLabel(item.plan),regionLabel(item.country),STATUS_LABELS[item.status]??item.status,new Date(item.at).toLocaleString("en-US")])].map(row=>row.map(csvCell).join(",")).join("\r\n");
 }

@@ -7,7 +7,7 @@ async function writeClipboard(text: string): Promise<boolean> {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    // Phương án dự phòng cho trình duyệt không hỗ trợ Clipboard API.
+    // Fallback for browsers without Clipboard API support.
   }
   const area = document.createElement("textarea");
   try {
@@ -31,6 +31,6 @@ export function CopyLinkButton({ url }: { url: string }) {
     color={state === "copied" ? "green" : state === "failed" ? "red" : undefined}
     leftSection={state === "copied" ? <IconCheck size={14} /> : <IconCopy size={14} />}
     onClick={async () => setState((await writeClipboard(url)) ? "copied" : "failed")}>
-    {state === "copied" ? "Đã sao chép" : state === "failed" ? "Sao chép thất bại, thử lại" : "Sao chép liên kết"}
+    {state === "copied" ? "Copied" : state === "failed" ? "Copy failed. Retry" : "Copy link"}
   </Button>;
 }

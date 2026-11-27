@@ -1,4 +1,4 @@
-"""Máy trạng thái đơn hàng và thanh toán, chỉ dùng để mô tả trạng thái."""
+"""Order and payment state machine for descriptive use only."""
 from __future__ import annotations
 from enum import StrEnum
 
@@ -54,7 +54,7 @@ PENDING_ORDER_STATUSES = frozenset({O.CREATED, O.PENDING_CHECKOUT, O.AWAITING_PA
 
 class IllegalTransition(ValueError):
     def __init__(self, current: str, target: str):
-        super().__init__(f"Chuyển trạng thái không hợp lệ: {current} -> {target}")
+        super().__init__(f"Invalid state transition: {current} -> {target}")
         self.current = current
         self.target = target
 

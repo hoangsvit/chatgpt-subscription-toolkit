@@ -1,4 +1,4 @@
-name: Kiểm thử
+name: CI
 on:
   push:
   pull_request:

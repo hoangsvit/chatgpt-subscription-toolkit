@@ -1,4 +1,4 @@
-"""API ghi nhận đăng ký thủ công, chỉ dành cho máy cục bộ."""
+"""Manual subscription tracking API for local use only."""
 from contextlib import closing
 from pathlib import Path
 from typing import Literal
@@ -14,15 +14,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 DB = Path(os.environ.get("GSS_DB_PATH", "runtime/history.sqlite3"))
-app = FastAPI(title="Công cụ đăng ký ChatGPT")
+app = FastAPI(title="ChatGPT Subscription Toolkit")
 
 @app.middleware("http")
 async def local_only(request: Request, call_next):
     if request.headers.get("host", "").split(":")[0] not in {"localhost", "127.0.0.1"}:
-        return JSONResponse({"detail": "Chỉ cho phép truy cập cục bộ."}, status_code=403)
+        return JSONResponse({"detail": "Local access only."}, status_code=403)
     origin = request.headers.get("origin")
     if origin and origin not in {"http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:8080", "http://localhost:8080"}:
-        return JSONResponse({"detail": "Nguồn truy cập không hợp lệ."}, status_code=403)
+        return JSONResponse({"detail": "Invalid request origin."}, status_code=403)
     return await call_next(request)
 
 class Record(BaseModel):
@@ -59,14 +59,14 @@ def update_status(record_id: str, update: StatusUpdate):
     with closing(connect()) as db, db:
         changed = db.execute("UPDATE history SET status=? WHERE id=?", (update.status, record_id))
         if changed.rowcount != 1:
-            raise HTTPException(404, "Không tìm thấy bản ghi.")
+            raise HTTPException(404, "Record not found.")
         return dict(db.execute("SELECT * FROM history WHERE id=?", (record_id,)).fetchone())
 
 @app.delete("/api/history/{record_id}", status_code=204)
 def delete_record(record_id: str):
     with closing(connect()) as db, db:
         if db.execute("DELETE FROM history WHERE id=?", (record_id,)).rowcount != 1:
-            raise HTTPException(404, "Không tìm thấy bản ghi.")
+            raise HTTPException(404, "Record not found.")
 
 @app.get("/api/events/history")
 async def history_events(request: Request):

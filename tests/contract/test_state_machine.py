@@ -1,4 +1,4 @@
-"""Kiểm thử hợp đồng trạng thái chuyển thể từ bản gốc."""
+"""Tests for state contracts adapted from the original source."""
 import pytest
 from gss_contracts import OrderStatus as O, PaymentStatus as P
 from gss_contracts import ORDER_TRANSITIONS, PAYMENT_TRANSITIONS, assert_transition, can_transition, is_terminal, IllegalTransition

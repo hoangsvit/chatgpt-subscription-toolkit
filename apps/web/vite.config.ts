@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Chỉ lắng nghe trên máy cục bộ và chuyển tiếp API.
+// Listen locally and proxy API requests.
 export default defineConfig({
   plugins: [react()],
   server: {

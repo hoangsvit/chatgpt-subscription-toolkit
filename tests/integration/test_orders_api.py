@@ -1,4 +1,4 @@
-"""Kiểm thử API cục bộ; không kết nối tài khoản hoặc dịch vụ bên ngoài."""
+"""Local API tests; no external account or service connections."""
 import pytest
 from fastapi.testclient import TestClient
 from gss_api import main

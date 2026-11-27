@@ -1,21 +1,22 @@
 # ChatGPT Subscription Toolkit
 
-Bản Việt hóa rút gọn dựa trên các thành phần giao diện của TeamGo (26/11/2026). Giữ Python, FastAPI, SQLite, React, TypeScript và Mantine.
+An English-language, local subscription tracker adapted from selected TeamGo components (2026-11-26). Built with Python, FastAPI, SQLite, React, TypeScript and Mantine.
 
-## Chức năng hiện tại
+## Features
 
-- Dashboard và biểu đồ 14 ngày.
-- Danh sách gói và khu vực, tóm tắt đăng ký, ghi nhận trạng thái thủ công.
-- Lọc lịch sử theo trạng thái và xuất CSV đã Việt hóa.
-- Lịch sử SQLite, xuất CSV, sửa/xóa trạng thái thủ công, cập nhật SSE, giao diện sáng/tối.
-- Docker và kiểm thử hợp đồng trạng thái/API.
-- Mở ChatGPT chính thức để người dùng tự quản lý đăng ký.
+- Dashboard with a 14-day activity chart.
+- Plan and region selection, subscription summary, and manual status tracking.
+- SQLite history with editing, deletion, status filtering and CSV export.
+- Live history updates using server-sent events (SSE).
+- Light and dark themes.
+- Docker support and automated tests.
+- Links to the official ChatGPT website for account and subscription management.
 
-## Chạy cục bộ
+## Local setup
 
-Cần Python 3.11+ và Node.js tương thích với Vite.
+Requires Python 3.11+ and Node.js 22.
 
-Terminal 1, tại thư mục gốc:
+Terminal 1, from the repository root (Windows PowerShell):
 
 ```powershell
 python -m venv .venv
@@ -31,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Mở http://127.0.0.1:5173.
+Open http://127.0.0.1:5173.
 
 ## Docker
 
@@ -39,19 +40,19 @@ Mở http://127.0.0.1:5173.
 docker compose -f deploy/docker/docker-compose.yml up --build
 ```
 
-Mở http://127.0.0.1:8080.
+Open http://127.0.0.1:8080.
 
-## Kiểm thử
+## Tests
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Xem [phạm vi khôi phục](docs/SCOPE.md).
+GitHub Actions runs backend tests, frontend compilation and a Docker smoke test. All three passed for commit 971d913; check Actions for the current revision.
 
-## Giới hạn
+## Scope and limitations
 
-Đây không phải bản import toàn bộ ZIP. Theme, kế hoạch gói, dashboard, bảng lịch sử và cấu hình frontend được chuyển thể từ source đã cung cấp. API ghi nhận thủ công được viết lại. Không chứa tự động đăng nhập bằng mật khẩu/2FA, lưu token, proxy đổi vùng, mô phỏng fingerprint, CAPTCHA solver hay thanh toán tự động. Trạng thái do người dùng khai báo, không xác nhận bởi OpenAI. Không triển khai ra Internet.
+This is an adapted, reduced-scope application, not a complete import of the TeamGo archive. The original archive did not include a license, and redistribution rights have not been verified. The application does not collect account passwords, session tokens, or raw payment data; it does not automate authentication, CAPTCHA or payment verification. All subscription statuses are self-reported, not verified by OpenAI. Keep the application local.
 
-Chưa xác minh giấy phép của source gốc. CI của commit 0c5cd3f đã xác nhận backend test và frontend build thành công. CI mới bổ sung Docker smoke test; xem tab Actions để kiểm tra kết quả commit hiện tại. Các script dịch cũ không phải thành phần cần thiết để chạy bản rút gọn.
+See [scope](docs/SCOPE.md) for details. The legacy English localization script is not needed to run this application.
