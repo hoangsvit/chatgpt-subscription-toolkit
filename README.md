@@ -1,15 +1,16 @@
 # ChatGPT Subscription Toolkit
 
-English localization project for the TeamGo desktop-hosted web application (source snapshot dated 2026-11-26).
+## Việt hóa giao diện TeamGo
 
-**Status: localization in progress; this repository does not contain the original application.**
+Repo này chứa các bản dịch giao diện độc lập cho source TeamGo ngày 26/11/2026. Kiến trúc gốc gồm Python 3.11, FastAPI, SQLite, React, TypeScript và Mantine. Không chuyển sang Node.js.
 
-The original architecture uses Python 3.11, FastAPI, SQLite, React, TypeScript and Mantine. The goal is to preserve the original application structure rather than migrate to Node.js.
+### Phạm vi
 
-The original source archive did not include a license. Redistribution of the upstream source is pending confirmation of the applicable rights. Do not commit account credentials, session tokens, payment data, proxy credentials or local configuration.
+- `scripts/localize_vi.py`: 145 mục dịch dự kiến trong 13 file, gồm menu, tổng quan, lịch sử, danh sách gói, tóm tắt đơn hàng, trạng thái và trang đăng nhập cục bộ.
+- `scripts/localize_en.py`: bản dịch tiếng Anh một phần.
 
-The initial English localization covers selected navigation, dashboard, history and sign-in interface strings. It does not change authentication, payment, or protocol behavior. For subscription changes, use the official ChatGPT account interface.
+Các script chỉ sửa chuỗi hiển thị được liệt kê, không thay đổi cấu trúc ứng dụng. Chưa chạy kiểm thử hoặc build. Các thông báo backend và nhiều màn hình chuyên biệt chưa được dịch.
 
-## English UI overlay
+### Giới hạn
 
-The standalone `scripts/localize_en.py` script contains the initial translations, not a copy of the upstream application. It supports a dry run and an explicit `--apply` flag. It targets seven files covering navigation, dashboard, history, shared UI labels and the local sign-in page. Remaining Chinese strings, backend messages and end-to-end tests are not yet covered.
+Repo chưa chứa toàn bộ source TeamGo và không thể chạy độc lập. Bản gốc không có giấy phép phân phối rõ ràng; không công khai module xử lý thanh toán trực tiếp, vượt xác minh hoặc dữ liệu nhạy cảm. Đối với việc đăng ký gói, nên dùng giao diện thanh toán chính thức của ChatGPT.
