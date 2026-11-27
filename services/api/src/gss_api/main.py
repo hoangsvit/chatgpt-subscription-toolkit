@@ -3,13 +3,17 @@ from contextlib import closing
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
+import asyncio
+import json
+import os
 import sqlite3
 import time
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-DB = Path("runtime/history.sqlite3")
+DB = Path(os.environ.get("GSS_DB_PATH", "runtime/history.sqlite3"))
 app = FastAPI(title="Công cụ đăng ký ChatGPT")
 
 @app.middleware("http")
@@ -22,6 +26,7 @@ async def local_only(request: Request, call_next):
     return await call_next(request)
 
 class Record(BaseModel):
+    model_config = {"extra": "forbid"}
     plan: Literal["go", "plus", "pro", "team", "pro_lite", "pro_max"]
     country: str = Field(pattern=r"^[A-Z]{2}$")
     status: Literal["created", "active", "failed"]
@@ -44,3 +49,45 @@ def create_record(record: Record):
     with closing(connect()) as db, db:
         db.execute("INSERT INTO history (id,plan,country,status,at) VALUES (:id,:plan,:country,:status,:at)", item)
     return item
+
+class StatusUpdate(BaseModel):
+    model_config = {"extra": "forbid"}
+    status: Literal["created", "active", "failed"]
+
+@app.patch("/api/history/{record_id}")
+def update_status(record_id: str, update: StatusUpdate):
+    with closing(connect()) as db, db:
+        changed = db.execute("UPDATE history SET status=? WHERE id=?", (update.status, record_id))
+        if changed.rowcount != 1:
+            raise HTTPException(404, "Không tìm thấy bản ghi.")
+        return dict(db.execute("SELECT * FROM history WHERE id=?", (record_id,)).fetchone())
+
+@app.delete("/api/history/{record_id}", status_code=204)
+def delete_record(record_id: str):
+    with closing(connect()) as db, db:
+        if db.execute("DELETE FROM history WHERE id=?", (record_id,)).rowcount != 1:
+            raise HTTPException(404, "Không tìm thấy bản ghi.")
+
+@app.get("/api/events/history")
+async def history_events(request: Request):
+    async def stream():
+        previous = None
+        while not await request.is_disconnected():
+            snapshot = json.dumps(await asyncio.to_thread(lambda: history()["items"]), ensure_ascii=False)
+            if snapshot != previous:
+                yield f"data: {snapshot}\n\n"
+                previous = snapshot
+            else:
+                yield ": keepalive\n\n"
+            await asyncio.sleep(3)
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
+
+@app.get("/api/health")
+def health():
+    with closing(connect()) as db:
+        db.execute("SELECT 1")
+    return {"status":"ok"}
+
+web_dir = os.environ.get("GSS_WEB_DIR")
+if web_dir:
+    app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")

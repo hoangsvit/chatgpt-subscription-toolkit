@@ -1,0 +1,12 @@
+services:
+  toolkit:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - toolkit-data:/data
+    restart: unless-stopped
+volumes:
+  toolkit-data:

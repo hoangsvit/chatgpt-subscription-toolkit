@@ -6,7 +6,8 @@ Bản Việt hóa rút gọn dựa trên các thành phần giao diện của Te
 
 - Dashboard và biểu đồ 14 ngày.
 - Danh sách gói và khu vực, ghi nhận trạng thái đăng ký thủ công.
-- Lịch sử SQLite, xuất CSV, giao diện sáng/tối.
+- Lịch sử SQLite, xuất CSV, sửa/xóa trạng thái thủ công, cập nhật SSE, giao diện sáng/tối.
+- Docker và kiểm thử hợp đồng trạng thái/API.
 - Mở ChatGPT chính thức để người dùng tự quản lý đăng ký.
 
 ## Chạy cục bộ
@@ -30,6 +31,23 @@ npm run dev
 ```
 
 Mở http://127.0.0.1:5173.
+
+## Docker
+
+```sh
+docker compose -f deploy/docker/docker-compose.yml up --build
+```
+
+Mở http://127.0.0.1:8080.
+
+## Kiểm thử
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Xem [phạm vi khôi phục](docs/SCOPE.md).
 
 ## Giới hạn
 

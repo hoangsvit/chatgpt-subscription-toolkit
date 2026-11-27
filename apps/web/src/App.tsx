@@ -1,5 +1,8 @@
 import { Alert, AppShell, Button, Container, Group, NavLink, Paper, Select, Stack, Text, Title, useMantineColorScheme } from "@mantine/core";
 import { useEffect, useState } from "react";
+import { subscribeHistory } from "./api/events";
+import { OrderSteps } from "./components/OrderSteps";
+import { CheckoutLinkCard } from "./components/CheckoutLinkCard";
 import { Overview } from "./components/Overview";
 import { HistoryTable } from "./components/HistoryTable";
 import { fetchHistory, historyToCsv, recordOrder, type HistoryRecord } from "./api/history";
@@ -14,7 +17,7 @@ export function App(){
  const [busy,setBusy]=useState(false);
  const {toggleColorScheme}=useMantineColorScheme();
  const reload=async()=>{try{setHistory(await fetchHistory());setError("");}catch(e){setError(e instanceof Error?e.message:"Lỗi kết nối.");}};
- useEffect(()=>{void reload();},[]);
+ useEffect(()=>{void reload();return subscribeHistory(setHistory);},[]);
  async function save(){if(!plan||!country||!status)return;setBusy(true);try{await recordOrder({plan,country,status});await reload();setPage("history");}catch(e){setError(e instanceof Error?e.message:"Không thể lưu.");}finally{setBusy(false);}}
  function download(){const url=URL.createObjectURL(new Blob(["\ufeff"+historyToCsv(history)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="lich-su.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  return <AppShell header={{height:60}} navbar={{width:220,breakpoint:"sm",collapsed:{mobile:true}}} padding="md">
@@ -24,7 +27,7 @@ export function App(){
  <Group hiddenFrom="sm">{[["overview","Tổng quan"],["new","Ghi nhận"],["history","Lịch sử"]].map(([id,label])=><Button key={id} variant={page===id?"filled":"default"} onClick={()=>setPage(id)}>{label}</Button>)}</Group>
  {error&&<Alert color="red">{error}</Alert>}
  {page==="overview"&&<Overview history={history}/>}
- {page==="new"&&<Paper withBorder p="lg"><Stack><Title order={3}>Ghi nhận đăng ký</Title><Text c="dimmed">Chọn gói và lưu trạng thái thủ công. Thanh toán và xác minh chỉ thực hiện trên ChatGPT chính thức.</Text><Select label="Gói" data={FAMILIES.map(x=>({value:x.id,label:x.label}))} value={plan} onChange={setPlan}/><Select label="Khu vực thực tế" searchable data={REGIONS.map(x=>({value:x.code,label:x.label}))} value={country} onChange={setCountry}/><Select label="Trạng thái tự khai báo" data={[{value:"created",label:"Đang theo dõi"},{value:"active",label:"Đã xác nhận thủ công"},{value:"failed",label:"Thất bại"}]} value={status} onChange={setStatus}/><Group><Button component="a" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" variant="default">Mở ChatGPT</Button><Button loading={busy} disabled={!plan||!country||!status} onClick={()=>void save()}>Lưu bản ghi</Button></Group></Stack></Paper>}
- {page==="history"&&<Paper withBorder p="md"><Group justify="space-between" mb="md"><Title order={4}>Lịch sử đăng ký</Title><Button onClick={download}>Xuất CSV</Button></Group><HistoryTable items={history}/></Paper>}
+ {page==="new"&&<Paper withBorder p="lg"><Stack><Title order={3}>Ghi nhận đăng ký</Title><OrderSteps active={0}/><CheckoutLinkCard/><Text c="dimmed">Chọn gói và lưu trạng thái thủ công. Thanh toán và xác minh chỉ thực hiện trên ChatGPT chính thức.</Text><Select label="Gói" data={FAMILIES.map(x=>({value:x.id,label:x.label}))} value={plan} onChange={setPlan}/><Select label="Khu vực thực tế" searchable data={REGIONS.map(x=>({value:x.code,label:x.label}))} value={country} onChange={setCountry}/><Select label="Trạng thái tự khai báo" data={[{value:"created",label:"Đang theo dõi"},{value:"active",label:"Đã xác nhận thủ công"},{value:"failed",label:"Thất bại"}]} value={status} onChange={setStatus}/><Group><Button loading={busy} disabled={!plan||!country||!status} onClick={()=>void save()}>Lưu bản ghi</Button></Group></Stack></Paper>}
+ {page==="history"&&<Paper withBorder p="md"><Group justify="space-between" mb="md"><Title order={4}>Lịch sử đăng ký</Title><Button onClick={download}>Xuất CSV</Button></Group><HistoryTable items={history} onChanged={reload}/></Paper>}
  </Stack></Container></AppShell.Main></AppShell>;
 }
