@@ -1,16 +1,38 @@
 # ChatGPT Subscription Toolkit
 
-## Việt hóa giao diện TeamGo
+Bản Việt hóa rút gọn dựa trên các thành phần giao diện của TeamGo (26/11/2026). Giữ Python, FastAPI, SQLite, React, TypeScript và Mantine.
 
-Repo này chứa các bản dịch giao diện độc lập cho source TeamGo ngày 26/11/2026. Kiến trúc gốc gồm Python 3.11, FastAPI, SQLite, React, TypeScript và Mantine. Không chuyển sang Node.js.
+## Chức năng hiện tại
 
-### Phạm vi
+- Dashboard và biểu đồ 14 ngày.
+- Danh sách gói và khu vực, ghi nhận trạng thái đăng ký thủ công.
+- Lịch sử SQLite, xuất CSV, giao diện sáng/tối.
+- Mở ChatGPT chính thức để người dùng tự quản lý đăng ký.
 
-- `scripts/localize_vi.py`: 145 mục dịch dự kiến trong 13 file, gồm menu, tổng quan, lịch sử, danh sách gói, tóm tắt đơn hàng, trạng thái và trang đăng nhập cục bộ.
-- `scripts/localize_en.py`: bản dịch tiếng Anh một phần.
+## Chạy cục bộ
 
-Các script chỉ sửa chuỗi hiển thị được liệt kê, không thay đổi cấu trúc ứng dụng. Chưa chạy kiểm thử hoặc build. Các thông báo backend và nhiều màn hình chuyên biệt chưa được dịch.
+Cần Python 3.11+ và Node.js tương thích với Vite.
 
-### Giới hạn
+Terminal 1, tại thư mục gốc:
 
-Repo chưa chứa toàn bộ source TeamGo và không thể chạy độc lập. Bản gốc không có giấy phép phân phối rõ ràng; không công khai module xử lý thanh toán trực tiếp, vượt xác minh hoặc dữ liệu nhạy cảm. Đối với việc đăng ký gói, nên dùng giao diện thanh toán chính thức của ChatGPT.
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m uvicorn gss_api.main:app --app-dir services/api/src --host 127.0.0.1 --port 8080
+```
+
+Terminal 2:
+
+```powershell
+cd apps/web
+npm install
+npm run dev
+```
+
+Mở http://127.0.0.1:5173.
+
+## Giới hạn
+
+Đây không phải bản import toàn bộ ZIP. Theme, kế hoạch gói, dashboard, bảng lịch sử và cấu hình frontend được chuyển thể từ source đã cung cấp. API ghi nhận thủ công được viết lại. Không chứa tự động đăng nhập bằng mật khẩu/2FA, lưu token, proxy đổi vùng, mô phỏng fingerprint, CAPTCHA solver hay thanh toán tự động. Trạng thái do người dùng khai báo, không xác nhận bởi OpenAI. Không triển khai ra Internet.
+
+Chưa xác minh giấy phép của source gốc. Chưa chạy build/test end-to-end. Các script dịch cũ không phải thành phần cần thiết để chạy bản rút gọn.

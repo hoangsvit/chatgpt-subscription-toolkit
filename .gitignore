@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+runtime/
+.env
+.env.*
+*.sqlite3
+*.tsbuildinfo

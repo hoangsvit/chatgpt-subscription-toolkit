@@ -1,0 +1,23 @@
+export interface HistoryRecord {
+  id:string; plan:string; country:string; status:string; at:number;
+  amount?:string|null; currency?:string|null; error?:string|null; email?:string|null;
+}
+export const SUCCESS_STATUSES=["delivered","active"];
+export const FAILED_STATUSES=["failed","rejected"];
+export async function fetchHistory():Promise<HistoryRecord[]> {
+  const response=await fetch("/api/history");
+  if (!response.ok) throw new Error("Không thể tải lịch sử.");
+  return (await response.json()).items;
+}
+export async function recordOrder(record:Omit<HistoryRecord,"id"|"at">):Promise<void> {
+  const response=await fetch("/api/history",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(record)});
+  if(!response.ok) throw new Error("Không thể lưu bản ghi.");
+}
+const csvCell=(value:unknown)=> {
+  let text=String(value??"");
+  if(/^[=+@\-\t\r\n]/.test(text)) text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+};
+export function historyToCsv(items:HistoryRecord[]):string {
+  return [["Gói","Khu vực","Trạng thái","Thời gian"],...items.map(item=>[item.plan,item.country,item.status,new Date(item.at).toLocaleString("vi-VN")])].map(row=>row.map(csvCell).join(",")).join("\r\n");
+}
